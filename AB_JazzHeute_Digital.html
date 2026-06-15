@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Was ist eigentlich Jazz heute? – Gruppenarbeit 9b</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  background: #f0f0f0;
+  color: #111;
+  padding: 16px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 10px;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+}
+
+h1 { font-size: 22px; font-weight: bold; margin-bottom: 4px; }
+.meta { font-size: 13px; color: #666; margin-bottom: 20px; }
+
+.group-select-wrap { margin-bottom: 24px; }
+.group-select-wrap label { font-weight: bold; display: block; margin-bottom: 8px; font-size: 15px; }
+
+select {
+  width: 100%; padding: 10px 12px; font-size: 16px;
+  border: 2px solid #222; border-radius: 6px; background: #fff; cursor: pointer;
+}
+
+.song-box {
+  display: none; background: #f8f8f8; border: 2px solid #222;
+  border-radius: 8px; padding: 16px 18px; margin-bottom: 24px;
+}
+.song-box.visible { display: block; }
+.song-label { font-size: 11px; font-weight: bold; letter-spacing: 2px; color: #028090; text-transform: uppercase; margin-bottom: 6px; }
+.song-title { font-size: 20px; font-weight: bold; margin-bottom: 2px; }
+.song-artist { font-size: 14px; color: #555; font-style: italic; }
+.song-link {
+  display: inline-block; margin-top: 10px; padding: 7px 14px;
+  background: #028090; color: #fff; border-radius: 5px;
+  text-decoration: none; font-size: 14px; font-weight: bold;
+}
+.song-link:hover { background: #01666f; }
+
+.instruction {
+  display: none; background: #f0f0f0; border-left: 4px solid #222;
+  border-radius: 4px; padding: 12px 16px; font-size: 15px; margin-bottom: 28px;
+}
+.instruction.visible { display: block; }
+
+.namen-row { display: none; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+.namen-row.visible { display: flex; }
+.namen-row input {
+  flex: 1; min-width: 120px; padding: 10px;
+  border: none; border-bottom: 2px solid #333;
+  font-size: 15px; outline: none; background: transparent;
+}
+.namen-row input::placeholder { color: #aaa; }
+
+.progress-wrap { display: none; margin-bottom: 20px; }
+.progress-wrap.visible { display: block; }
+.progress-label { font-size: 13px; color: #666; margin-bottom: 6px; }
+.progress-bar-bg { background: #e0e0e0; border-radius: 4px; height: 8px; }
+.progress-bar { background: #028090; border-radius: 4px; height: 8px; width: 0%; transition: width 0.3s; }
+
+.fragen { display: none; }
+.fragen.visible { display: block; }
+
+.frage-block { margin-bottom: 28px; }
+.frage-nr { font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #028090; text-transform: uppercase; margin-bottom: 4px; }
+.frage-text { font-size: 17px; font-weight: bold; margin-bottom: 4px; }
+.frage-hinweis { font-size: 14px; color: #555; font-style: italic; margin-bottom: 10px; }
+.satzanfang {
+  background: #f0f0f0; border: 1px solid #ccc; border-radius: 5px;
+  padding: 10px 14px; font-size: 15px; font-style: italic; color: #333; margin-bottom: 10px;
+}
+
+textarea {
+  width: 100%; border: 1.5px solid #ccc; border-radius: 6px;
+  padding: 10px 12px; font-size: 15px; font-family: Arial, sans-serif;
+  resize: vertical; min-height: 90px; outline: none; transition: border-color 0.2s;
+}
+textarea:focus { border-color: #028090; }
+
+hr { border: none; border-top: 1.5px solid #ddd; margin: 28px 0; }
+
+.bonus-box { border: 1.5px solid #ccc; border-radius: 8px; padding: 16px 18px; margin-bottom: 28px; }
+.bonus-label { font-size: 12px; font-weight: bold; letter-spacing: 2px; color: #888; text-transform: uppercase; margin-bottom: 8px; }
+
+.btn-row { display: none; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.btn-row.visible { display: flex; }
+
+button {
+  padding: 11px 20px; font-size: 15px; font-weight: bold;
+  border: none; border-radius: 6px; cursor: pointer;
+}
+.btn-poster { background: #028090; color: #fff; }
+.btn-poster:hover { background: #01666f; }
+.btn-poster:disabled { background: #aaa; cursor: not-allowed; }
+.btn-print { background: #1A1A2E; color: #fff; }
+.btn-print:hover { background: #028090; }
+.btn-clear { background: #eee; color: #333; }
+.btn-clear:hover { background: #ddd; }
+
+.poster-section {
+  display: none; margin-top: 32px;
+  border-top: 2px solid #eee; padding-top: 24px;
+}
+.poster-section.visible { display: block; }
+.poster-section h2 { font-size: 18px; margin-bottom: 6px; }
+.poster-section p { font-size: 14px; color: #666; margin-bottom: 18px; }
+
+.design-picker { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+.design-card {
+  flex: 1; min-width: 150px; border: 2px solid #ddd; border-radius: 8px;
+  padding: 16px 12px; cursor: pointer; text-align: center; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.design-card:hover { border-color: #028090; box-shadow: 0 2px 8px rgba(2,128,144,0.15); }
+.design-card.selected { border-color: #028090; background: #f0fafb; }
+.design-icon { font-size: 32px; margin-bottom: 8px; }
+.design-name { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+.design-desc { font-size: 12px; color: #777; }
+
+.btn-generate { background: #1A1A2E; color: #fff; margin-bottom: 24px; }
+.btn-generate:hover { background: #028090; }
+.btn-generate:disabled { background: #aaa; cursor: not-allowed; }
+
+#posterWrap { display: none; }
+#posterWrap.visible { display: block; }
+#posterWrap h3 { font-size: 16px; margin-bottom: 10px; color: #333; }
+canvas { border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); max-width: 100%; display: block; }
+.btn-download { background: #028090; color: #fff; margin-top: 12px; }
+.btn-download:hover { background: #01666f; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .card { box-shadow: none; max-width: 100%; padding: 12px; }
+  .group-select-wrap, .btn-row, .poster-section, .progress-wrap { display: none !important; }
+  .song-box, .instruction, .namen-row, .fragen { display: block !important; }
+  .namen-row { display: flex !important; }
+  textarea { border: none; border-bottom: 1px solid #aaa; border-radius: 0; resize: none; }
+}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <h1>Was ist eigentlich Jazz heute?</h1>
+  <p class="meta">Klasse 9b &nbsp;|&nbsp; Musik &nbsp;|&nbsp; Gruppenarbeit</p>
+
+  <div class="group-select-wrap">
+    <label for="gruppeSelect">Wählt eure Gruppe:</label>
+    <select id="gruppeSelect" onchange="gruppeWählen()">
+      <option value="">-- Gruppe auswählen --</option>
+      <option value="1">Gruppe 1 &ndash; Norah Jones</option>
+      <option value="2">Gruppe 2 &ndash; Kamasi Washington</option>
+      <option value="3">Gruppe 3 &ndash; Esperanza Spalding</option>
+      <option value="4">Gruppe 4 &ndash; Jacob Collier</option>
+    </select>
+  </div>
+
+  <div class="song-box" id="songBox">
+    <div class="song-label">Euer Song</div>
+    <div class="song-title" id="songTitel"></div>
+    <div class="song-artist" id="songArtist"></div>
+    <a class="song-link" id="songLink" href="#" target="_blank">&#9654; Song anhören</a>
+  </div>
+
+  <div class="instruction" id="anweisung">
+    Hört euren Song mindestens einmal vollständig. Beantwortet dann gemeinsam die folgenden Fragen. Ihr habt <strong>35 Minuten</strong>.
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-label" id="progressLabel">0 von 3 Pflichtfragen ausgefüllt</div>
+    <div class="progress-bar-bg"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+
+  <div class="namen-row" id="namenRow">
+    <input type="text" placeholder="Name 1" oninput="prüfeFortschritt()" />
+    <input type="text" placeholder="Name 2" oninput="prüfeFortschritt()" />
+    <input type="text" placeholder="Name 3" oninput="prüfeFortschritt()" />
+    <input type="text" placeholder="Name 4" oninput="prüfeFortschritt()" />
+    <input type="text" placeholder="Name 5" oninput="prüfeFortschritt()" />
+    <input type="text" placeholder="Name 6" oninput="prüfeFortschritt()" />
+  </div>
+
+  <div class="fragen" id="fragenBlock">
+    <hr>
+    <div class="frage-block">
+      <div class="frage-nr">Frage 1</div>
+      <div class="frage-text">Was hört ihr?</div>
+      <div class="frage-hinweis">Notiert: Instrumente, Tempo, Gesang oder instrumental, Stimmung.</div>
+      <textarea id="antwort1" placeholder="Eure Antwort ..." oninput="prüfeFortschritt()"></textarea>
+    </div>
+    <div class="frage-block">
+      <div class="frage-nr">Frage 2</div>
+      <div class="frage-text">Jazz oder kein Jazz?</div>
+      <div class="frage-hinweis">Vergleicht mit dem, was ihr über Jazz gelernt habt. Nennt mindestens einen Fachbegriff.</div>
+      <textarea id="antwort2" placeholder="Eure Antwort ..." oninput="prüfeFortschritt()"></textarea>
+    </div>
+    <div class="frage-block">
+      <div class="frage-nr">Frage 3</div>
+      <div class="frage-text">Euer Urteil</div>
+      <div class="satzanfang">&bdquo;Unser Song ist (kein) Jazz, weil &hellip;&ldquo;</div>
+      <textarea id="antwort3" placeholder="Vervollständigt den Satz ..." style="min-height:60px;" oninput="prüfeFortschritt()"></textarea>
+    </div>
+    <hr>
+    <div class="bonus-box">
+      <div class="bonus-label">Bonus &ndash; Für schnelle Gruppen</div>
+      <div class="frage-block" style="margin-bottom:0;">
+        <div class="frage-nr">Frage 4</div>
+        <div class="frage-text">Warum klingt Jazz heute anders als früher?</div>
+        <div class="frage-hinweis">Habt ihr eine Vermutung? Schreibt mindestens einen Satz.</div>
+        <textarea id="antwort4" placeholder="Eure Vermutung ..." oninput="prüfeFortschritt()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row" id="btnRow">
+    <button class="btn-poster" id="btnPoster" onclick="zeigePosterAuswahl()" disabled>🎨 Poster erstellen</button>
+    <button class="btn-print" onclick="window.print()">🖨 Drucken</button>
+    <button class="btn-clear" onclick="allesZurücksetzen()">Neu starten</button>
+  </div>
+
+  <div class="poster-section" id="posterSection">
+    <h2>Wählt euer Poster-Design</h2>
+    <p>Wie soll euer Ergebnis aussehen?</p>
+    <div class="design-picker">
+      <div class="design-card" id="design-A" onclick="designWählen('A')">
+        <div class="design-icon">🎵</div>
+        <div class="design-name">Plattencover</div>
+        <div class="design-desc">Euer Song als Album-Cover mit euren Antworten</div>
+      </div>
+      <div class="design-card" id="design-B" onclick="designWählen('B')">
+        <div class="design-icon">🃏</div>
+        <div class="design-name">Steckbrief-Karte</div>
+        <div class="design-desc">Kompakte Karte mit Song, Fachbegriff und Urteil</div>
+      </div>
+      <div class="design-card" id="design-C" onclick="designWählen('C')">
+        <div class="design-icon">📰</div>
+        <div class="design-name">Zeitungsartikel</div>
+        <div class="design-desc">Eure Antworten als Schüler-Artikel formatiert</div>
+      </div>
+    </div>
+    <button class="btn-generate" id="btnGenerate" onclick="posterErstellen()" disabled>✔ Poster generieren</button>
+    <div id="posterWrap">
+      <h3>Euer Poster – als Bild speichern oder Screenshot machen:</h3>
+      <canvas id="posterCanvas"></canvas>
+      <br>
+      <button class="btn-download" onclick="posterHerunterladen()">⬇ Als Bild speichern</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var songs = {
+  '1': { titel: "Don't Know Why",    artist: 'Norah Jones (2002)',       gruppe: 'Gruppe 1', link: 'https://www.youtube.com/results?search_query=Norah+Jones+Don%27t+Know+Why' },
+  '2': { titel: 'Street Fighter Mas',artist: 'Kamasi Washington (2012)', gruppe: 'Gruppe 2', link: 'https://www.youtube.com/results?search_query=Kamasi+Washington+Street+Fighter+Mas' },
+  '3': { titel: 'Overjoyed',         artist: 'Esperanza Spalding (2012)',gruppe: 'Gruppe 3', link: 'https://www.youtube.com/results?search_query=Esperanza+Spalding+Overjoyed' },
+  '4': { titel: 'In My Room',        artist: 'Jacob Collier (2016)',     gruppe: 'Gruppe 4', link: 'https://www.youtube.com/results?search_query=Jacob+Collier+In+My+Room' }
+};
+
+var gewähltesDesign = null;
+var aktuelleGruppe  = null;
+
+function gruppeWählen() {
+  var val = document.getElementById('gruppeSelect').value;
+  aktuelleGruppe = val || null;
+  var show = val !== '';
+  ['songBox','anweisung','namenRow','fragenBlock','btnRow','progressWrap'].forEach(function(id){
+    toggle(id, show);
+  });
+  if (show) {
+    var s = songs[val];
+    document.getElementById('songTitel').textContent  = s.titel;
+    document.getElementById('songArtist').textContent = s.artist;
+    document.getElementById('songLink').href          = s.link;
+  }
+  prüfeFortschritt();
+}
+
+function toggle(id, on) {
+  var el = document.getElementById(id);
+  if (on) el.classList.add('visible');
+  else    el.classList.remove('visible');
+}
+
+function prüfeFortschritt() {
+  var felder = ['antwort1','antwort2','antwort3'].map(function(id){
+    return (document.getElementById(id).value || '').trim();
+  });
+  var n = felder.filter(function(x){ return x.length > 0; }).length;
+  var fertig = n === 3 && aktuelleGruppe !== null;
+  var pct = Math.round((n / 3) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent =
+    n + ' von 3 Pflichtfragen ausgefüllt' + (fertig ? ' ✔' : '');
+  document.getElementById('btnPoster').disabled = !fertig;
+}
+
+function zeigePosterAuswahl() {
+  toggle('posterSection', true);
+  document.getElementById('posterSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function designWählen(d) {
+  gewähltesDesign = d;
+  ['A','B','C'].forEach(function(x){
+    document.getElementById('design-' + x).classList.toggle('selected', x === d);
+  });
+  document.getElementById('btnGenerate').disabled = false;
+}
+
+// ── Canvas-Helfer ──────────────────────────────────────────
+function wrapText(ctx, text, x, y, maxW, lh) {
+  var words = String(text).split(' ');
+  var line = '', lines = [];
+  words.forEach(function(w){
+    var t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; }
+    else line = t;
+  });
+  if (line) lines.push(line);
+  lines.forEach(function(l, i){ ctx.fillText(l, x, y + i * lh); });
+  return lines.length * lh;
+}
+
+function rrect(ctx, x, y, w, h, r, fill, stroke, sw) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+  if (fill)   { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw||2; ctx.stroke(); }
+}
+
+// ── Poster generieren ──────────────────────────────────────
+function posterErstellen() {
+  if (!gewähltesDesign || !aktuelleGruppe) return;
+  var s  = songs[aktuelleGruppe];
+  var a1 = document.getElementById('antwort1').value.trim();
+  var a2 = document.getElementById('antwort2').value.trim();
+  var a3 = document.getElementById('antwort3').value.trim();
+  var a4 = document.getElementById('antwort4').value.trim();
+  var namen = Array.from(document.querySelectorAll('.namen-row input'))
+    .map(function(i){ return i.value.trim(); }).filter(Boolean).join(', ');
+  var canvas = document.getElementById('posterCanvas');
+  var ctx    = canvas.getContext('2d');
+  if (gewähltesDesign === 'A') designPlattencover(ctx, canvas, s, a1, a2, a3, a4, namen);
+  if (gewähltesDesign === 'B') designKarte(ctx, canvas, s, a1, a2, a3, a4, namen);
+  if (gewähltesDesign === 'C') designZeitung(ctx, canvas, s, a1, a2, a3, a4, namen);
+  toggle('posterWrap', true);
+  document.getElementById('posterWrap').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── A: Plattencover ────────────────────────────────────────
+function designPlattencover(ctx, canvas, s, a1, a2, a3, a4, namen) {
+  canvas.width = 600; canvas.height = 720;
+  ctx.fillStyle = '#1A1A2E'; ctx.fillRect(0,0,600,720);
+
+  // Vinyl
+  ctx.beginPath(); ctx.arc(300, 210, 175, 0, Math.PI*2);
+  ctx.fillStyle = '#111'; ctx.fill();
+  for (var r = 55; r <= 165; r += 16) {
+    ctx.beginPath(); ctx.arc(300, 210, r, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.055)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(300, 210, 50, 0, Math.PI*2);
+  ctx.fillStyle = '#028090'; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('JAZZ 9b', 300, 206);
+  ctx.font = '9px Arial'; ctx.fillText(s.gruppe, 300, 219);
+
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Arial'; ctx.textAlign = 'center';
+  wrapText(ctx, s.titel, 300, 415, 540, 34);
+  ctx.fillStyle = '#99d4da'; ctx.font = 'italic 15px Arial';
+  ctx.fillText(s.artist, 300, 460);
+
+  ctx.fillStyle = '#028090'; ctx.fillRect(40, 478, 520, 2);
+
+  var labels = ['Was hört ihr?', 'Jazz oder kein Jazz?', 'Unser Urteil'];
+  var answers = [a1, a2, a3];
+  ctx.textAlign = 'left';
+  var y = 496;
+  for (var i = 0; i < 3; i++) {
+    ctx.fillStyle = '#028090'; ctx.font = 'bold 10px Arial';
+    ctx.fillText(labels[i].toUpperCase(), 40, y); y += 15;
+    ctx.fillStyle = '#ccc'; ctx.font = '13px Arial';
+    var h = wrapText(ctx, answers[i] || '–', 40, y, 520, 17);
+    y += h + 8;
+  }
+  if (namen) {
+    ctx.fillStyle = '#555'; ctx.font = '10px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(namen, 300, 708);
+  }
+}
+
+// ── B: Steckbrief-Karte ────────────────────────────────────
+function designKarte(ctx, canvas, s, a1, a2, a3, a4, namen) {
+  canvas.width = 600; canvas.height = 720;
+  ctx.fillStyle = '#f4f4f4'; ctx.fillRect(0,0,600,720);
+  rrect(ctx, 0, 0, 600, 120, 0, '#1A1A2E', null);
+
+  ctx.fillStyle = '#028090'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'left';
+  ctx.fillText('JAZZ-STECKBRIEF · ' + s.gruppe.toUpperCase(), 26, 30);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 28px Arial';
+  wrapText(ctx, s.titel, 26, 62, 460, 34);
+  ctx.fillStyle = '#99d4da'; ctx.font = 'italic 14px Arial';
+  ctx.fillText(s.artist, 26, 106);
+
+  var urteil = a3.toLowerCase().indexOf('kein') !== -1 ? 'Kein Jazz' : 'Jazz ✔';
+  rrect(ctx, 454, 18, 122, 36, 7, urteil === 'Jazz ✔' ? '#028090' : '#c0392b', null);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(urteil, 515, 41);
+
+  var felder = [
+    { label: '1. Was hört ihr?',        text: a1 },
+    { label: '2. Jazz oder kein Jazz?', text: a2 },
+    { label: '3. Unser Urteil',         text: a3 },
+  ];
+  if (a4) felder.push({ label: '4. Warum anders?', text: a4 });
+
+  ctx.textAlign = 'left';
+  var y = 140;
+  felder.forEach(function(f) {
+    var est = Math.ceil((f.text||'').length / 58) + 1;
+    var fh  = Math.max(68, est * 19 + 42);
+    rrect(ctx, 22, y, 556, fh, 6, '#fff', '#ddd');
+    ctx.fillStyle = '#028090'; ctx.font = 'bold 10px Arial';
+    ctx.fillText(f.label.toUpperCase(), 36, y + 18);
+    ctx.fillStyle = '#222'; ctx.font = '14px Arial';
+    wrapText(ctx, f.text || '–', 36, y + 34, 520, 19);
+    y += fh + 8;
+  });
+
+  if (namen) {
+    ctx.fillStyle = '#aaa'; ctx.font = '10px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(namen, 300, Math.min(y + 14, 708));
+  }
+  rrect(ctx, 1, 1, 598, 718, 10, null, '#1A1A2E', 2);
+}
+
+// ── C: Zeitungsartikel ────────────────────────────────────
+function designZeitung(ctx, canvas, s, a1, a2, a3, a4, namen) {
+  canvas.width = 600; canvas.height = 720;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,600,720);
+
+  ctx.fillStyle = '#1A1A2E'; ctx.fillRect(0,0,600,54);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'left';
+  ctx.fillText('JAZZ 9b · MUSIK-ZEITUNG', 22, 20);
+  ctx.fillStyle = '#99d4da'; ctx.font = '10px Arial';
+  ctx.fillText(s.gruppe + ' · ' + (namen || 'Klasse 9b'), 22, 38);
+
+  ctx.fillStyle = '#1A1A2E'; ctx.font = 'bold 24px Arial'; ctx.textAlign = 'left';
+  var hl = wrapText(ctx, 'Ist \u201e' + s.titel + '\u201c Jazz?', 22, 82, 556, 32);
+  ctx.fillStyle = '#666'; ctx.font = 'italic 13px Arial';
+  ctx.fillText(s.artist, 22, 84 + hl);
+
+  var sepY = 98 + hl;
+  ctx.fillStyle = '#1A1A2E'; ctx.fillRect(22, sepY,   556, 3);
+  ctx.fillStyle = '#028090'; ctx.fillRect(22, sepY+4, 556, 1);
+
+  var abschnitte = [
+    { titel: 'Was hört man?',         text: a1 },
+    { titel: 'Jazz oder kein Jazz?',  text: a2 },
+    { titel: 'Unser Urteil',          text: a3 },
+  ];
+  if (a4) abschnitte.push({ titel: 'Warum klingt Jazz heute anders?', text: a4 });
+
+  var y = sepY + 20;
+  ctx.textAlign = 'left';
+  abschnitte.forEach(function(ab) {
+    if (y > 660) return;
+    ctx.fillStyle = '#028090'; ctx.font = 'bold 11px Arial';
+    ctx.fillText(ab.titel.toUpperCase(), 22, y); y += 17;
+    ctx.fillStyle = '#222'; ctx.font = '14px Arial';
+    var h = wrapText(ctx, ab.text || '–', 22, y, 556, 20);
+    y += h + 14;
+  });
+
+  ctx.fillStyle = '#1A1A2E'; ctx.fillRect(0, 686, 600, 34);
+  ctx.fillStyle = '#99d4da'; ctx.font = '10px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('Klasse 9b · Oberschule Julius-Brecht-Allee · Bremen', 300, 707);
+}
+
+// ── Download ───────────────────────────────────────────────
+function posterHerunterladen() {
+  var canvas = document.getElementById('posterCanvas');
+  var a = document.createElement('a');
+  a.download = 'Jazz-Poster-' + (songs[aktuelleGruppe]||{gruppe:'Gruppe'}).gruppe.replace(' ','') + '.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+// ── Zurücksetzen ───────────────────────────────────────────
+function allesZurücksetzen() {
+  document.getElementById('gruppeSelect').value = '';
+  aktuelleGruppe = null; gewähltesDesign = null;
+  gruppeWählen();
+  document.querySelectorAll('textarea').forEach(function(ta){ ta.value = ''; });
+  document.querySelectorAll('input[type=text]').forEach(function(i){ i.value = ''; });
+  ['A','B','C'].forEach(function(x){ document.getElementById('design-'+x).classList.remove('selected'); });
+  document.getElementById('btnGenerate').disabled = true;
+  toggle('posterSection', false);
+  toggle('posterWrap', false);
+  prüfeFortschritt();
+}
+</script>
+</body>
+</html>
